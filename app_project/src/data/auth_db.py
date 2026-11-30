@@ -21,4 +21,5 @@ async def insert_user_db(email: str, password: str): # Inserts a new user record
 async def get_user_info_by_email(email: str): #Returns users everything by email: returns dict or None
     async with Database.pool.acquire() as conn:
         user = await conn.fetchrow('SELECT * FROM users WHERE email = $1', email)
-        return {'id': user['id'], 'email': user['email'], 'password': user['password_hash'], 'verified': user['is_verified']} if user else None #?<---------------Pattern
+        user_id = str(user['id'])#?<------------ Needs Research
+        return {'id': user_id, 'email': user['email'], 'password': user['password_hash'], 'verified': user['is_verified']} if user else None #?<---------------Pattern

@@ -38,6 +38,8 @@ async def login(body: regist_info, response: Response):
     try:
         token = await login_user(body.email, body.password)
     except invalidCredentials:
+        print(body.email)
+        print(body.password)
         raise HTTPException(status_code=401, detail="invalid credentials") #! Attention to token
 
     response.set_cookie(
