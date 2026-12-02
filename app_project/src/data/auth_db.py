@@ -22,4 +22,20 @@ async def get_user_info_by_email(email: str): #Returns users everything by email
     async with Database.pool.acquire() as conn:
         user = await conn.fetchrow('SELECT * FROM users WHERE email = $1', email)
         user_id = str(user['id'])#?<------------ Needs Research
-        return {'id': user_id, 'email': user['email'], 'password': user['password_hash'], 'verified': user['is_verified']} if user else None #?<---------------Pattern
+        return {'id': user_id, 'email': user['email'], 'password': user['password_hash'], 'verified': user['is_verified']} if user else None
+    
+
+
+
+async def revoke_token_by_id(id: str, status: bool): #! UUID
+     async with Database.pool.acquire() as conn:
+        await conn.execute('UPDATE tokens SET verified = $2 WHERE id = $1;', id, status) #?<------------ Pattern
+
+async def get_token_info_by_id(id: str): #! UUID
+    async with Database.pool.acquire() as conn:
+        token = await conn.fetchrow('SELECT * FROM tokens WHERE id = $1', id)
+        return {'id': str(token['id']), 'user_id': str(token['user_id']), 'verified': token['verified'], 'exp': token['exp']} if token else None
+
+async def token_cleanup(): #! UUID
+    async with Database.pool.acquire() as conn:
+        await conn.execute('DELETE FROM tokens WHERE exp < NOW();')
