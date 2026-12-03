@@ -5,6 +5,7 @@ from fastapi.responses import StreamingResponse
 from src.services.auth.auth_login import login_user
 from src.services.auth.auth_regist import register_user
 from exceptions import UserAlreadyExistsError, invalidCredentials
+from src.services.auth.auth_logout import revoke_user
 
 class regist_info(BaseModel):
     email: str
@@ -32,6 +33,12 @@ auth_router = APIRouter(prefix="/auth")
 @auth_router.get("/verify")
 async def login():
     return {}
+
+@auth_router.get("/logout")
+async def logout(request: Request): #! <----------- Testing Needed
+    user_id = request.state.user_id
+    await revoke_user(user_id)
+    return {"success": True}
 
 @auth_router.post("/login")
 async def login(body: regist_info, response: Response):

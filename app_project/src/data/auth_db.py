@@ -27,9 +27,13 @@ async def get_user_info_by_email(email: str): #Returns users everything by email
 
 
 
-async def revoke_token_by_id(id: str, status: bool): #! UUID
+async def revoke_token_by_id(id: str, status: bool): #! UUID, Attention to the naming
      async with Database.pool.acquire() as conn:
-        await conn.execute('UPDATE tokens SET verified = $2 WHERE id = $1;', id, status) #?<------------ Pattern
+        await conn.execute('UPDATE tokens SET verified = $2 WHERE id = $1;', id, not status) #?<------------ Pattern
+
+async def revoke_token_by_user_id(id: str, status: bool): #! UUID, Attention to the naming
+     async with Database.pool.acquire() as conn:
+        await conn.execute('UPDATE tokens SET verified = $2 WHERE user_id = $1;', id, not status) #?<------------ Pattern
 
 async def get_token_info_by_id(id: str): #! UUID
     async with Database.pool.acquire() as conn:
