@@ -38,6 +38,7 @@ async def login():
 async def logout(request: Request): #! <----------- Testing Needed
     user_id = request.state.user_id
     await revoke_user(user_id)
+
     return {"success": True}
 
 @auth_router.post("/login")
