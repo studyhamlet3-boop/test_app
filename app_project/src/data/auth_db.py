@@ -58,7 +58,7 @@ async def revoke_token_by_user_id(user_id: str):
     async with Database.pool.acquire() as conn:
         await conn.execute("DELETE FROM tokens WHERE user_id = $1", user_id)
 
-async def get_token_info_by_id(jti: str):
+async def get_token_info_by_jti(jti: str):
     async with Database.pool.acquire() as conn:
         token = await conn.fetchrow('SELECT * FROM tokens WHERE jti = $1', jti)
         return {'jti': str(token['jti']), 'user_id': str(token['user_id']), 'exp': token['exp']} if token else None

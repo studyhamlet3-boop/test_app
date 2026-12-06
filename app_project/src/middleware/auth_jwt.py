@@ -1,5 +1,6 @@
-from fastapi import Request, HTTPException
-from src.services.auth.gen_token import create_token, decode_token
+from fastapi import Request
+from src.services.auth.gen_token import decode_token
+from src.data.auth_db import get_token_info_by_jti
 from fastapi.responses import JSONResponse
 from exceptions import InvalidTokenError, TokenExpiredError
 
@@ -33,7 +34,12 @@ async def auth_jwt_middleware(request: Request, call_next):
             status_code=498,
             content={"detail": "Token expired"}
         )
-
+    token_info = await get_token_info_by_jti(str(payload["jti"])) #! <-----------problems: race conditions, token revocation, error handling----------Design choice
+    if token_info is None:
+        return JSONResponse(
+            status_code=409,
+            content={"detail": "unauthorized"}
+        )
     request.state.user_id = payload.get("sub")  # Store user_id in request state for downstream use
 
     response = await call_next(request)
