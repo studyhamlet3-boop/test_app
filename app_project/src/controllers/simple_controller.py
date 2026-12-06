@@ -34,8 +34,8 @@ auth_router = APIRouter(prefix="/auth")
 async def login():
     return {}
 
-@auth_router.get("/logout")
-async def logout(request: Request): #! <----------- Testing Needed
+@auth_router.post("/logout")
+async def logout(request: Request):
     user_id = request.state.user_id
     await revoke_user(user_id)
 

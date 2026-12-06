@@ -4,7 +4,6 @@ from .gen_token import create_token
 
 async def login_user(email, password):
     user = await get_user_info_by_email(email)
-    print("milestone")
     if user is None:
         print("user not found")
         raise invalidCredentials()

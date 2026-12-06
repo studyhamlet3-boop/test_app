@@ -13,7 +13,7 @@ export default function LogoutButton() {
   async function doLogout() {
     setBusy(true);
     try {
-      await apiFetch("/users/logout", { method: "POST" }, { redirectOnUnauthorized: true });
+      await apiFetch("/auth/logout", { method: "POST" }, { redirectOnUnauthorized: true });
     } catch (error) {
       console.error(error);
     }
