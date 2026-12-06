@@ -13,7 +13,7 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 
 ACCESS_TTL = timedelta(minutes=30)
 
-def create_token(user_id: str, roles: Sequence[str]) -> str:
+async def create_token(user_id: str, roles: Sequence[str]) -> str:
     now = datetime.now(timezone.utc)
     jti = str(uuid.uuid4())
     payload = {
@@ -24,13 +24,13 @@ def create_token(user_id: str, roles: Sequence[str]) -> str:
         "exp": now + ACCESS_TTL,
         "iss": "Soma",
         "aud": "Soma Regist",
-        "jti": jti   #! DB support required
+        "jti": jti
     }
     token = jwt.encode(payload, SECRET_KEY, algorithm="HS256")
     if not token:
         raise Exception("Token gen failed")
     else:
-        insert_token_db(user_id, jti, payload["exp"])  # Insert the token into the database
+        await insert_token_db(user_id, jti, payload["exp"])  # Insert the token into the database
     return token
 
 

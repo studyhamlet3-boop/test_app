@@ -15,5 +15,5 @@ async def login_user(email, password):
     #     print("not verified")
     #     raise invalidCredentials()
     
-    token = create_token(user['id'], [])
+    token = await create_token(user['id'], [])
     return token
