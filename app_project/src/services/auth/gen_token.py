@@ -4,7 +4,6 @@ from datetime import datetime, timedelta, timezone
 from typing import Sequence
 from exceptions import InvalidTokenError, TokenExpiredError
 import os
-from src.data.auth_db import insert_token_db
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 
@@ -15,7 +14,7 @@ ACCESS_TTL = timedelta(minutes=30)
 
 async def create_token(user_id: str, roles: Sequence[str]) -> str:
     now = datetime.now(timezone.utc)
-    jti = str(uuid.uuid4())
+    # jti = str(uuid.uuid4())
     payload = {
         "sub": user_id,
         "roles": list(roles),
@@ -24,13 +23,11 @@ async def create_token(user_id: str, roles: Sequence[str]) -> str:
         "exp": now + ACCESS_TTL,
         "iss": "Soma",
         "aud": "Soma Regist",
-        "jti": jti
+        # "jti": jti
     }
     token = jwt.encode(payload, SECRET_KEY, algorithm="HS256")
     if not token:
         raise Exception("Token gen failed")
-    else:
-        await insert_token_db(user_id, jti, payload["exp"])  # Insert the token into the database
     return token
 
 
