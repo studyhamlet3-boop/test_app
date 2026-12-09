@@ -1,7 +1,7 @@
 from exceptions import invalidCredentials
 from src.data.auth_db import get_user_info_by_email
 from .gen_token import create_token
-from .auth_ref_token import create_ref_token
+from .gen_ref_token import create_ref_token
 
 async def login_user(email, password):
     user = await get_user_info_by_email(email)

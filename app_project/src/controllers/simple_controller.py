@@ -6,6 +6,7 @@ from src.services.auth.auth_login import login_user
 from src.services.auth.auth_regist import register_user
 from exceptions import UserAlreadyExistsError, invalidCredentials
 from src.services.auth.auth_logout import revoke_user
+from src.services.auth.auth_refresh import refresh_token
 
 class regist_info(BaseModel):
     email: str
@@ -44,33 +45,77 @@ async def logout(request: Request):
 @auth_router.post("/login")
 async def login(body: regist_info, response: Response):
     try:
-        token = await login_user(body.email, body.password)
+        new_token, new_ref_token = await login_user(body.email, body.password)
     except invalidCredentials:
         raise HTTPException(status_code=401, detail="invalid credentials") #! Attention to token
 
     response.set_cookie(
         key="access_token",
-        value=token,
+        value=new_token,
         httponly=True,
         secure=False,
         samesite="lax"
     )
+    response.set_cookie(
+        key="refresh_token",
+        value=new_ref_token,
+        httponly=True,
+        secure=False,
+        samesite="lax",
+        path="/auth/refresh"
+    )
+
+
     return {"success": True}
 
 @auth_router.post("/register")
 async def register(body: regist_info, response: Response):
     try:
-        token = await register_user(body.email, body.password)
+        new_token, new_ref_token = await register_user(body.email, body.password)
 
     except UserAlreadyExistsError:
         raise HTTPException(status_code=409, detail="User already exists") # CAN BE UPGRADED "FastAPI: global exception handler" whatever that is
 
     response.set_cookie(
         key="access_token",
-        value=token,
+        value=new_token,
         httponly=True,
         secure=False,
         samesite="lax"
+    )
+    response.set_cookie(
+        key="refresh_token",
+        value=new_ref_token,
+        httponly=True,
+        secure=False,
+        samesite="lax",
+        path="/auth/refresh"
+    )
+
+    return {"success": True}
+
+@auth_router.post("/refresh")
+async def refresh(request: Request, response: Response):
+    ref_token = request.cookies.get("refresh_token")
+    try:
+        new_token, new_ref_token = await refresh_token(ref_token)
+    except invalidCredentials:
+        raise HTTPException(status_code=401, detail="invalid credentials")
+
+    response.set_cookie(
+        key="access_token",
+        value=new_token,
+        httponly=True,
+        secure=False,
+        samesite="lax"
+    )
+    response.set_cookie(
+        key="refresh_token",
+        value=new_ref_token,
+        httponly=True,
+        secure=False,
+        samesite="lax",
+        path="/auth/refresh"
     )
 
     return {"success": True}

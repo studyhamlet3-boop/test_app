@@ -1,6 +1,7 @@
 from src.data.main_db import Database
 from exceptions import UserAlreadyExistsError
 from datetime import datetime
+import hashlib
 
 async def insert_user_db(email: str, password: str): #! <-----------problems: password hashing, race conditions, email validation, error handling
     async with Database.pool.acquire() as conn:
@@ -58,9 +59,10 @@ async def revoke_token_by_user_id(user_id: str):
     async with Database.pool.acquire() as conn:
         await conn.execute("DELETE FROM tokens WHERE user_id = $1", user_id)
 
-async def get_token_info_by_jti(jti: str):
+async def get_token_info_by_jti(raw_ref_token: str):
     async with Database.pool.acquire() as conn:
-        token = await conn.fetchrow('SELECT * FROM tokens WHERE jti = $1', jti)
+        hashed_token = hashlib.sha256(raw_ref_token.encode()).hexdigest()
+        token = await conn.fetchrow('SELECT * FROM tokens WHERE jti = $1', hashed_token)
         return {'jti': str(token['jti']), 'user_id': str(token['user_id']), 'exp': token['exp']} if token else None
 
 async def token_cleanup():

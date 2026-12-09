@@ -17,5 +17,5 @@ async def create_ref_token(user_id: str) -> str:
 
     await insert_token_db(user_id, refresh_token_hash, exp)
 
-    return refresh_token_hash
+    return refresh_token_raw
 
