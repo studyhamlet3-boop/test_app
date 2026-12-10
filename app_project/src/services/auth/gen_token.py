@@ -39,7 +39,7 @@ def decode_token(token: str) -> dict:
             algorithms=["HS256"],
             issuer="Soma",
             audience="Soma Regist",
-            options={"require": ["iat", "exp", "iss", "sub", "aud", "jti"]})
+            options={"require": ["iat", "exp", "iss", "sub", "aud"]})
         return payload
 
     except jwt.ExpiredSignatureError:
